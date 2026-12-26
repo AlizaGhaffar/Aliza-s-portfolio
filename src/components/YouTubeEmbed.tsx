@@ -1,19 +1,26 @@
 "use client";
 
 import React, { useState } from 'react';
+import { PlayIcon } from './Icons';
 
 interface YouTubeEmbedProps {
   id: string;
   title: string;
+  /** YouTube Shorts are portrait. */
+  vertical?: boolean;
 }
 
 // Shows only a lightweight thumbnail until clicked, so YouTube's player scripts
 // are not downloaded for visitors who never play the video.
-const YouTubeEmbed: React.FC<YouTubeEmbedProps> = ({ id, title }) => {
+const YouTubeEmbed: React.FC<YouTubeEmbedProps> = ({ id, title, vertical = false }) => {
   const [isPlaying, setIsPlaying] = useState(false);
 
   return (
-    <div className="group/video relative aspect-video w-full mb-4 rounded-xl overflow-hidden border border-white/10 bg-black">
+    <div
+      className={`group/video relative w-full overflow-hidden rounded-2xl border border-line bg-surface-2 ${
+        vertical ? 'aspect-[9/16] max-w-[22rem]' : 'aspect-video'
+      }`}
+    >
       {isPlaying ? (
         <iframe
           className="absolute inset-0 h-full w-full"
@@ -38,13 +45,11 @@ const YouTubeEmbed: React.FC<YouTubeEmbedProps> = ({ id, title }) => {
             height={360}
             loading="lazy"
             decoding="async"
-            className="h-full w-full object-cover opacity-80 transition-opacity duration-300 group-hover/video:opacity-100"
+            className="h-full w-full object-cover opacity-85 transition-opacity duration-base group-hover/video:opacity-100"
           />
           <span className="absolute inset-0 flex items-center justify-center">
-            <span className="flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-violet-600 to-pink-600 text-white shadow-xl shadow-black/40 transition-transform duration-300 group-hover/video:scale-110">
-              <svg className="ml-0.5 h-6 w-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M8 5.14v13.72a1 1 0 0 0 1.52.86l11.14-6.86a1 1 0 0 0 0-1.72L9.52 4.28A1 1 0 0 0 8 5.14z" />
-              </svg>
+            <span className="flex h-16 w-16 items-center justify-center rounded-full bg-accent text-bg transition-transform duration-base group-hover/video:scale-105">
+              <PlayIcon className="ml-1 h-6 w-6" />
             </span>
           </span>
         </button>
