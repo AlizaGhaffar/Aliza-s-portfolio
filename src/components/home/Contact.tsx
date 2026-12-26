@@ -1,14 +1,7 @@
 import React from 'react';
-import { pageMeta } from '@/lib/meta';
 import { site } from '@/data/site';
 import CopyEmail from '@/components/CopyEmail';
 import { DownloadIcon, ExternalIcon, GitHubIcon, LinkedInIcon } from '@/components/Icons';
-
-export const metadata = pageMeta({
-  title: 'Contact',
-  description: 'Email, LinkedIn and GitHub for Aliza Ghaffar, AI student and developer in Karachi.',
-  path: '/contact',
-});
 
 const rows = [
   {
@@ -25,11 +18,11 @@ const rows = [
   },
 ];
 
-export default function ContactPage() {
+export default function Contact() {
   return (
-    <div className="container-page pt-10 md:pt-16">
+    <section id="contact" aria-labelledby="contact-heading" className="container-page scroll-mt-28 pt-24 md:pt-32">
       <header data-reveal className="max-w-2xl">
-        <h1 className="text-4xl font-bold tracking-[-0.035em] text-ink sm:text-5xl">Contact</h1>
+        <h2 id="contact-heading" className="text-4xl font-bold tracking-[-0.035em] text-ink sm:text-5xl">Contact</h2>
         <p className="mt-5 text-lg text-muted sm:text-xl">
           If you&apos;re hiring or building something interesting, write to me.
         </p>
@@ -79,6 +72,6 @@ export default function ContactPage() {
           </a>
         </div>
       </div>
-    </div>
+    </section>
   );
 }

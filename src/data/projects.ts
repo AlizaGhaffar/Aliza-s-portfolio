@@ -44,7 +44,7 @@ export const projects: Project[] = [
     repoUrl: 'https://github.com/AlizaGhaffar/Smart-Buyer-AI',
     tech: [
       { label: 'Backend', items: ['Python', 'FastAPI', 'BeautifulSoup'] },
-      { label: 'Frontend', items: ['Next.js 15', 'React 19', 'TypeScript', 'Tailwind CSS'] },
+      { label: 'Frontend', items: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS'] },
       { label: 'Tools', items: ['pytest', 'Docker'] },
       { label: 'Methods', items: ['Knowledge Representation & Reasoning', 'NLP Extraction', 'Explainable AI'] },
     ],
@@ -139,7 +139,7 @@ export const projects: Project[] = [
     tech: [
       { label: 'Backend', items: ['Python', 'Odoo ERP'] },
       { label: 'Tools', items: ['Claude Code', 'MCP Servers', 'Playwright'] },
-      { label: 'Integrations', items: ['Gmail API', 'Facebook Graph API', 'Twitter API v2', 'Human-in-the-Loop'] },
+      { label: 'Integrations', items: ['Gmail API', 'Facebook Graph API', 'Twitter API', 'Human-in-the-Loop'] },
     ],
   },
   {
@@ -203,13 +203,14 @@ export const projects: Project[] = [
       { label: 'Backend', items: ['FastAPI (async/await)', 'SQLModel'] },
       { label: 'Database', items: ['Neon PostgreSQL'] },
       { label: 'Auth', items: ['JWT + bcrypt'] },
-      { label: 'Frontend', items: ['Next.js 15', 'TypeScript', 'Tailwind CSS'] },
+      { label: 'Frontend', items: ['Next.js', 'TypeScript', 'Tailwind CSS'] },
       { label: 'Tools', items: ['Claude Code Agents', 'uv', 'npm'] },
     ],
   },
 ];
 
 export const featuredProjects = projects.filter((p) => p.featured);
+export const otherProjects = projects.filter((p) => !p.featured);
 
 export function getProject(slug: string) {
   return projects.find((p) => p.slug === slug);

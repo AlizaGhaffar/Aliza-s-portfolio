@@ -82,7 +82,7 @@ export default function FeaturedCarousel({ projects }: { projects: Project[] }) 
   };
 
   return (
-    <section aria-labelledby="featured-heading" className="mt-20 md:mt-28">
+    <div>
       <div data-reveal className="container-page flex items-end justify-between gap-6">
         <h2 id="featured-heading" className="text-3xl font-bold tracking-[-0.03em] text-ink sm:text-[2.5rem]">
           Featured projects
@@ -132,8 +132,8 @@ export default function FeaturedCarousel({ projects }: { projects: Project[] }) 
               aria-label={`${i + 1} of ${count}: ${project.title}`}
               onFocus={() => i !== active && goTo(i)}
             >
-              <article className="carousel-card grid h-full overflow-hidden rounded-2xl border border-line bg-surface md:grid-cols-2">
-                <div className="order-2 flex flex-col p-6 sm:p-8 md:order-1 lg:p-12">
+              <article className="carousel-card grid h-full overflow-hidden rounded-2xl border border-line bg-surface lg:grid-cols-2">
+                <div className="order-2 flex flex-col p-6 sm:p-8 lg:order-1 lg:p-12">
                   {project.label && <p className="eyebrow">{project.label}</p>}
                   <h3
                     className={`text-[1.75rem] font-bold leading-tight tracking-[-0.025em] text-ink sm:text-4xl ${
@@ -150,7 +150,7 @@ export default function FeaturedCarousel({ projects }: { projects: Project[] }) 
                       </li>
                     ))}
                   </ul>
-                  <div className="mt-8 md:mt-auto md:pt-8">
+                  <div className="mt-8 lg:mt-auto lg:pt-8">
                     <Link
                       href={`/projects/${project.slug}`}
                       className="btn btn-primary"
@@ -161,7 +161,7 @@ export default function FeaturedCarousel({ projects }: { projects: Project[] }) 
                     </Link>
                   </div>
                 </div>
-                <div className="order-1 h-56 sm:h-72 md:order-2 md:h-auto">
+                <div className="order-1 lg:order-2">
                   <ProjectVisual project={project} />
                 </div>
               </article>
@@ -200,6 +200,6 @@ export default function FeaturedCarousel({ projects }: { projects: Project[] }) 
           <ArrowRight />
         </Link>
       </div>
-    </section>
+    </div>
   );
 }

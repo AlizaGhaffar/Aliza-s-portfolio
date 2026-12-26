@@ -12,7 +12,10 @@ export const site = {
 
 export const navLinks = [
   { label: 'Home', href: '/' },
-  { label: 'Projects', href: '/projects' },
-  { label: 'About', href: '/about' },
-  { label: 'Contact', href: '/contact' },
+  { label: 'Projects', href: '/#projects' },
+  { label: 'About', href: '/#about' },
+  { label: 'Contact', href: '/#contact' },
 ] as const;
+
+// Home page sections in scroll order; the ids match the links above.
+export const sectionIds = ['projects', 'about', 'contact'] as const;
