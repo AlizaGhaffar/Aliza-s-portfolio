@@ -1,36 +1,32 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
-import { Inter } from "next/font/google"; // Using Inter for better readability and integration with Tailwind
+import { Inter } from "next/font/google";
 import ChatWidget from "@/components/ChatWidget";
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
+import RevealObserver from "@/components/RevealObserver";
+import { site } from "@/data/site";
 
-const inter = Inter({ subsets: ["latin"] });
+const inter = Inter({ subsets: ["latin"], display: "swap", variable: "--font-inter" });
+
+const description =
+  "Aliza Ghaffar builds AI agents that get real work done. Agentic AI and full-stack developer in Karachi, studying BS Artificial Intelligence at SMIU.";
 
 export const metadata: Metadata = {
-  title: "Aliza Ghaffar | Agentic AI Developer & Full-Stack Developer",
-  description: "Aliza Ghaffar's professional portfolio: BS Artificial Intelligence student, FDE & Startup Founder Trainee, and Agentic AI and Full-Stack Developer. Explore projects, certificates, skills, and career interests.",
-  keywords: "Aliza Ghaffar, Forward Deployed Engineer, FDE, Agentic AI, AI Agents, Full-Stack Developer, Next.js, FastAPI, OpenAI Agents SDK, Prompt Engineering, Context Engineering, RAG-based Chatbots, Python, TypeScript, Tailwind CSS, Robotics AI, Physical AI",
+  metadataBase: new URL(site.url),
+  title: {
+    default: "Aliza Ghaffar | AI agents and full-stack development",
+    template: "%s | Aliza Ghaffar",
+  },
+  description,
   authors: [{ name: "Aliza Ghaffar" }],
   openGraph: {
-    title: "Aliza Ghaffar | Agentic AI Developer & Full-Stack Developer",
-    description: "BS Artificial Intelligence student, FDE & Startup Founder Trainee, and Agentic AI and Full-Stack Developer.",
-    url: "https://aliza-s-portfolio.vercel.app",
-    siteName: "Aliza Ghaffar Portfolio",
+    siteName: "Aliza Ghaffar",
     type: "website",
-    images: [
-      {
-        url: "https://aliza-s-portfolio.vercel.app/og-image.jpg", // Create an open graph image in public/
-        width: 1200,
-        height: 630,
-        alt: "Aliza Ghaffar Portfolio",
-      },
-    ],
+    locale: "en",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Aliza Ghaffar | Agentic AI Developer & Full-Stack Developer",
-    description: "BS Artificial Intelligence student, FDE & Startup Founder Trainee, and Agentic AI and Full-Stack Developer.",
-    // creator: "@yourtwitterhandle", // Optional: If you have a Twitter handle
-    images: ["https://aliza-s-portfolio.vercel.app/twitter-image.jpg"], // Create a twitter image in public/
   },
   robots: "index, follow",
 };
@@ -38,7 +34,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#0EA5E9", // primary-500
+  themeColor: "#0E1116",
 };
 
 export default function RootLayout({
@@ -47,12 +43,25 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className={inter.className}>
-        <noscript>
-          <style>{`.reveal { opacity: 1; transform: none; }`}</style>
-        </noscript>
-        {children}
+    <html lang="en" className={inter.variable} suppressHydrationWarning>
+      <head>
+        {/* Marks that JavaScript runs, before first paint. Scroll reveals only hide
+            content when this class is present, so without JavaScript everything shows. */}
+        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
+      </head>
+      <body className="flex min-h-svh flex-col font-sans">
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-accent focus:px-4 focus:py-2 focus:font-semibold focus:text-bg"
+        >
+          Skip to content
+        </a>
+        <Header />
+        <main id="main" className="flex-1">
+          {children}
+        </main>
+        <Footer />
+        <RevealObserver />
         <ChatWidget />
       </body>
     </html>
