@@ -41,7 +41,9 @@ export function useActiveSection(ids: readonly string[], enabled: boolean) {
       // Keep deeper links such as /#skills while their section is on screen.
       const target = hash ? document.getElementById(hash) : null;
       if (id && target && document.getElementById(id)?.contains(target)) return;
-      window.history.replaceState(null, '', id ? `/#${id}` : '/');
+      // Passing Next's own state back keeps its router out of this. With null it would
+      // treat the change as a navigation and drop a link click that is still loading.
+      window.history.replaceState(window.history.state, '', id ? `/#${id}` : '/');
       settled = id;
     };
 
