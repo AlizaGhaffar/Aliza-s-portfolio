@@ -1,76 +1,68 @@
 "use client";
 
 import { FormEvent, useEffect, useRef, useState } from "react";
-import { useSessionId } from "@/hooks/useSessionId";
+import Link from "next/link";
+import { findReply, quickQuestions, type ChatLink } from "@/data/chatbot";
 
 type Message = {
-  id: string;
   role: "user" | "assistant";
   content: string;
+  links?: ChatLink[];
 };
 
+function ReplyLink({ link, onNavigate }: { link: ChatLink; onNavigate: () => void }) {
+  const className = "link font-semibold text-accent";
+  if (link.href.startsWith("/") && !link.download) {
+    return (
+      <Link href={link.href} onClick={onNavigate} className={className}>
+        {link.label}
+      </Link>
+    );
+  }
+  const newTab = link.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {};
+  return (
+    <a href={link.href} download={link.download} className={className} {...newTab}>
+      {link.label}
+      {newTab.target && <span className="sr-only">(opens in a new tab)</span>}
+    </a>
+  );
+}
+
+// Fixed questions, fixed answers (src/data/chatbot.ts). Everything runs in the browser.
 export default function ChatWidget() {
   const [isOpen, setIsOpen] = useState(false);
   // messages state intentionally lives outside the open/close toggle
   // so conversation persists when the panel is closed and reopened (US2)
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
-  const sessionId = useSessionId();
 
   // Auto-scroll to the latest message. Only the list scrolls, never the page.
   useEffect(() => {
     if (isOpen && listRef.current) {
       listRef.current.scrollTop = listRef.current.scrollHeight;
     }
-  }, [messages, isLoading, isOpen]);
+  }, [messages, isOpen]);
 
-  async function handleSubmit(e: FormEvent) {
+  function ask(question: string) {
+    const reply = findReply(question);
+    setMessages((prev) => [
+      ...prev,
+      { role: "user", content: question },
+      { role: "assistant", content: reply.text, links: reply.links },
+    ]);
+  }
+
+  function handleSubmit(e: FormEvent) {
     e.preventDefault();
     const trimmed = input.trim();
-    if (!trimmed || !sessionId || isLoading) return;
-
-    const userMessage: Message = {
-      id: crypto.randomUUID(),
-      role: "user",
-      content: trimmed,
-    };
-
-    setMessages((prev) => [...prev, userMessage]);
+    if (!trimmed) return;
+    ask(trimmed);
     setInput("");
-    setIsLoading(true);
-
-    try {
-      const res = await fetch("/api/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: trimmed, session_id: sessionId }),
-      });
-
-      const data = await res.json();
-
-      const assistantMessage: Message = {
-        id: crypto.randomUUID(),
-        role: "assistant",
-        content: res.ok
-          ? (data.response ?? "Sorry, I couldn't get a response.")
-          : (data.detail ?? "Something went wrong. Please try again."),
-      };
-      setMessages((prev) => [...prev, assistantMessage]);
-    } catch {
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: crypto.randomUUID(),
-          role: "assistant",
-          content: "The chatbot service is temporarily unavailable. Please try again shortly.",
-        },
-      ]);
-    } finally {
-      setIsLoading(false);
-    }
   }
+
+  const asked = messages.map((m) => m.content);
+  const suggestions = quickQuestions.filter((q) => !asked.includes(q));
 
   return (
     <>
@@ -123,42 +115,62 @@ export default function ChatWidget() {
                 <p className="text-sm font-semibold text-ink">Ask me about Aliza</p>
                 <div className="flex items-center gap-1.5">
                   <span className="h-1.5 w-1.5 rounded-full bg-accent animate-pulse" />
-                  <span className="text-xs text-muted">Portfolio assistant</span>
+                  <span className="text-xs text-muted">Quick answers</span>
                 </div>
               </div>
             </div>
 
             {/* Message list */}
-            <div ref={listRef} className="flex flex-1 flex-col gap-3 overflow-y-auto overscroll-contain scroll-smooth p-4">
+            <div
+              ref={listRef}
+              role="log"
+              aria-label="Chat messages"
+              tabIndex={-1}
+              className="flex flex-1 flex-col gap-3 overflow-y-auto overscroll-contain scroll-smooth p-4 focus:outline-none"
+            >
               {messages.length === 0 && (
                 <div className="mt-2 rounded-xl border border-line bg-surface-2 p-4 text-center">
                   <p className="text-xs text-muted leading-relaxed">
-                    Hi! Ask me anything about Aliza&apos;s projects, skills, or experience.
+                    Hi! Pick a question about Aliza, or type your own.
                   </p>
                 </div>
               )}
 
-              {messages.map((msg) => (
+              {messages.map((msg, i) => (
                 <div
-                  key={msg.id}
-                  className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${
+                  key={i}
+                  className={`max-w-[85%] whitespace-pre-line break-words rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${
                     msg.role === "user"
                       ? "ml-auto rounded-br-sm bg-accent text-bg"
                       : "mr-auto rounded-bl-sm border border-line bg-surface-2 text-ink"
                   }`}
                 >
                   {msg.content}
+                  {msg.links && (
+                    <span className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+                      {msg.links.map((link) => (
+                        <ReplyLink key={link.href} link={link} onNavigate={() => setIsOpen(false)} />
+                      ))}
+                    </span>
+                  )}
                 </div>
               ))}
 
-              {isLoading && (
-                <div className="mr-auto flex gap-1.5 rounded-2xl rounded-bl-sm border border-line bg-surface-2 px-4 py-3">
-                  {[0, 150, 300].map((delay) => (
-                    <span
-                      key={delay}
-                      className="typing-dot h-1.5 w-1.5 rounded-full bg-accent"
-                      style={{ animationDelay: `${delay}ms` }}
-                    />
+              {suggestions.length > 0 && (
+                <div className="flex flex-wrap gap-2" role="group" aria-label="Suggested questions">
+                  {suggestions.map((question) => (
+                    <button
+                      key={question}
+                      type="button"
+                      onClick={() => {
+                        ask(question);
+                        // The clicked button goes away, so keep keyboard focus in the chat.
+                        listRef.current?.focus({ preventScroll: true });
+                      }}
+                      className="rounded-full border border-line-strong px-3 py-2 text-left text-[0.8125rem] leading-tight text-ink transition-colors duration-fast hover:border-accent hover:text-accent"
+                    >
+                      {question}
+                    </button>
                   ))}
                 </div>
               )}
@@ -173,14 +185,14 @@ export default function ChatWidget() {
                 type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Ask about Aliza's work..."
-                disabled={isLoading || !sessionId}
+                placeholder="Type a question..."
+                aria-label="Type a question"
                 maxLength={500}
                 className="min-w-0 flex-1 rounded-xl border border-line bg-bg px-3 py-2 text-base sm:text-sm text-ink placeholder-subtle focus:border-accent/60 focus:outline-none focus:ring-1 focus:ring-accent/30 disabled:opacity-50 transition-colors"
               />
               <button
                 type="submit"
-                disabled={isLoading || !input.trim() || !sessionId}
+                disabled={!input.trim()}
                 aria-label="Send message"
                 className="btn-motion flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl bg-accent text-bg disabled:opacity-40 disabled:cursor-not-allowed"
               >

@@ -3,14 +3,18 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { navLinks, site } from '@/data/site';
+import { navLinks, sectionIds, site } from '@/data/site';
+import { useActiveSection } from '@/hooks/useActiveSection';
 
-function isActive(pathname: string, href: string) {
-  return href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
+// On the home page the section on screen decides; project pages belong to Projects.
+function isActive(pathname: string, section: string, href: string) {
+  if (pathname === '/') return href === (section ? `/#${section}` : '/');
+  return href === '/#projects' && pathname.startsWith('/projects');
 }
 
 export default function Header() {
   const pathname = usePathname();
+  const section = useActiveSection(sectionIds, pathname === '/');
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -36,12 +40,12 @@ export default function Header() {
         <nav aria-label="Main" className="hidden items-center gap-10 md:flex">
           <ul className="flex items-center gap-9">
             {navLinks.map((link) => {
-              const active = isActive(pathname, link.href);
+              const active = isActive(pathname, section, link.href);
               return (
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    aria-current={active ? 'page' : undefined}
+                    aria-current={active ? 'true' : undefined}
                     className={`link text-base transition-colors duration-fast ${
                       active ? 'text-accent' : 'text-muted hover:text-ink'
                     }`}
@@ -89,12 +93,13 @@ export default function Header() {
         <nav aria-label="Main mobile" className="container-page py-4">
           <ul>
             {navLinks.map((link) => {
-              const active = isActive(pathname, link.href);
+              const active = isActive(pathname, section, link.href);
               return (
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    aria-current={active ? 'page' : undefined}
+                    onClick={() => setMenuOpen(false)}
+                    aria-current={active ? 'true' : undefined}
                     className={`block py-3 text-lg ${active ? 'text-accent' : 'text-ink'}`}
                   >
                     {link.label}

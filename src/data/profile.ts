@@ -19,7 +19,7 @@ export const education = {
 export const skills: { category: string; items: string[] }[] = [
   { category: 'AI and agents', items: ['OpenAI Agents SDK', 'OpenAI Agent Kit', 'RAG-based chatbots'] },
   { category: 'MCP', items: ['MCP server development', 'FastMCP'] },
-  { category: 'Frontend', items: ['Next.js 15', 'TypeScript', 'Tailwind CSS'] },
+  { category: 'Frontend', items: ['Next.js', 'TypeScript', 'Tailwind CSS'] },
   { category: 'Backend', items: ['Python', 'FastAPI'] },
   { category: 'Databases', items: ['PostgreSQL', 'Neon', 'pgvector', 'Qdrant', 'SQLite'] },
   { category: 'DevOps and tools', items: ['Docker', 'Git', 'Kafka'] },

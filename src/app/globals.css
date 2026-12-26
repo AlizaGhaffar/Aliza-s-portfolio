@@ -30,6 +30,11 @@ html {
   background-color: rgb(var(--c-bg));
   color-scheme: dark;
 }
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
 
 body {
   background-color: rgb(var(--c-bg));
@@ -177,10 +182,6 @@ body {
   from { opacity: 0; }
   to   { opacity: 1; }
 }
-@keyframes stepIn {
-  from { opacity: 0; transform: translate3d(0, 6px, 0); }
-  to   { opacity: 1; transform: none; }
-}
 @keyframes checkPop {
   from { opacity: 0; transform: scale(0.4); }
   to   { opacity: 1; transform: scale(1); }
@@ -207,14 +208,10 @@ body {
   animation-delay: calc(var(--i, 0) * var(--stagger-hero) + 60ms);
 }
 
-/* Agent card slides in, then its steps appear 500ms apart. */
+/* Agent card slides in, then its steps get checked off 500ms apart. */
 .agent-card {
   animation: slideFromRight var(--dur-slow) var(--ease) backwards;
   animation-delay: 300ms;
-}
-.agent-step {
-  animation: stepIn var(--dur-base) var(--ease) backwards;
-  animation-delay: calc(1000ms + var(--s, 0) * 500ms);
 }
 .agent-check {
   animation: checkPop var(--dur-base) var(--ease) backwards;
@@ -322,6 +319,118 @@ body {
   transition: transform var(--dur-base) var(--ease);
 }
 
+/* ─── Sliding row of projects ──────────────────────────────────────────── */
+@keyframes marquee {
+  to { transform: translate3d(calc(-100% / 3), 0, 0); }
+}
+.marquee {
+  position: relative;
+  overflow: hidden;
+}
+.marquee::before,
+.marquee::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  z-index: 1;
+  width: 6%;
+  background: linear-gradient(90deg, rgb(var(--c-bg)), rgb(var(--c-bg) / 0));
+  pointer-events: none;
+}
+.marquee::after {
+  left: auto;
+  right: 0;
+  transform: scaleX(-1);
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  padding-block: 6px; /* room for the hover lift */
+  animation: marquee 45s linear infinite;
+}
+/* Spacing sits inside each group, so one third of the track is exactly one loop. */
+.marquee-group {
+  display: flex;
+  flex: none;
+  gap: 1.5rem;
+  padding-right: 1.5rem;
+}
+.marquee.is-paused .marquee-track,
+.marquee.is-offscreen .marquee-track,
+.marquee:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+@media (hover: hover) and (pointer: fine) {
+  .marquee:hover .marquee-track {
+    animation-play-state: paused;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee {
+    overflow-x: auto;
+  }
+  .marquee::before,
+  .marquee::after {
+    display: none;
+  }
+  .marquee-track {
+    animation: none;
+    padding-inline: 1.25rem;
+  }
+  .marquee-group[aria-hidden],
+  .marquee-toggle {
+    display: none;
+  }
+}
+
+/* ─── Timeline: the line fills as the list scrolls past ────────────────── */
+.timeline {
+  position: relative;
+  padding-left: 2.25rem;
+}
+.timeline::before,
+.timeline::after {
+  content: '';
+  position: absolute;
+  left: 6px;
+  top: 0.75rem;
+  bottom: 0;
+  width: 2px;
+  background: rgb(var(--c-line));
+}
+.timeline::after {
+  background: rgb(var(--c-accent));
+  transform: scaleY(var(--progress, 0));
+  transform-origin: top;
+}
+.timeline-item {
+  position: relative;
+  padding-bottom: 2.75rem;
+}
+.timeline-item:last-child {
+  padding-bottom: 0.25rem;
+}
+.timeline-item::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  left: -2.25rem;
+  top: 0.5rem;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  border: 2px solid rgb(var(--c-line-strong));
+  background: rgb(var(--c-bg));
+  transition:
+    background-color var(--dur-base) var(--ease),
+    border-color var(--dur-base) var(--ease);
+}
+.timeline-item.is-reached::before {
+  border-color: rgb(var(--c-accent));
+  background: rgb(var(--c-accent));
+}
+
 /* ─── Project cards ────────────────────────────────────────────────────── */
 .project-card {
   transition:
@@ -370,12 +479,101 @@ body {
     opacity 0.15s ease,
     transform 0.15s ease;
 }
-@keyframes typingDot {
-  0%, 100% { transform: translateY(0); }
-  50%      { transform: translateY(-4px); }
+/* ─── Hero robot: sits on the card's top edge, 94px of it above the line ──
+ * All parts share one 6s loop: a second of typing, a rest, a tilt of the head, a rest.
+ * It is still most of the time, which keeps it calm and nearly free to run, and
+ * content-visibility stops it completely while it is off screen.
+ */
+.hero-robot {
+  position: absolute;
+  right: 4rem;
+  top: -102px;
+  width: 158px;
+  height: 134px;
+  pointer-events: none;
+  content-visibility: auto;
 }
-.typing-dot {
-  animation: typingDot 1.2s ease-in-out infinite;
+.hero-robot-parts {
+  left: 8px;
+  top: 8px;
+}
+.hero-robot-parts,
+.hero-robot-parts > *,
+.hero-robot-eyes {
+  position: absolute;
+}
+.hero-robot-body {
+  left: 0;
+  top: 0;
+  transform-origin: 50% 95%;
+  animation: robotTilt 6s ease-in-out infinite;
+}
+.hero-robot-eyes {
+  left: 27px;
+  top: 36px;
+  animation: robotBlink 6s infinite;
+}
+.hero-robot-laptop {
+  left: 18px;
+  top: 64px;
+}
+.hero-robot-hand {
+  top: 77px;
+  width: 13px;
+  height: 13px;
+  border-radius: 9999px;
+  background: rgb(var(--c-accent));
+  animation: robotType 6s ease-in-out infinite;
+}
+.hero-robot-hand-2 {
+  animation-name: robotType2;
+}
+.hero-robot-leg {
+  top: 90px;
+  width: 14px;
+  height: 27px;
+  border-radius: 3px 3px 7px 7px;
+  background: rgb(196 140 48);
+  transform-origin: 50% 0;
+  animation: robotLeg 6s ease-in-out infinite;
+}
+.hero-robot-leg-2 {
+  animation-name: robotLeg2;
+}
+.hero-robot-code {
+  left: 103px;
+  top: 24px;
+  animation: robotFloat 6s ease-in-out infinite;
+}
+@keyframes robotType {
+  0%, 4%, 8%, 12%, 16%, 100% { transform: none; }
+  2%, 6%, 10%, 14%           { transform: translateY(-4px); }
+}
+@keyframes robotType2 {
+  0%, 2%, 6%, 10%, 14%, 100% { transform: none; }
+  4%, 8%, 12%                { transform: translateY(-4px); }
+}
+@keyframes robotLeg {
+  0%, 16%, 100% { transform: none; }
+  5%            { transform: rotate(14deg); }
+  11%           { transform: rotate(-10deg); }
+}
+@keyframes robotLeg2 {
+  0%, 16%, 100% { transform: none; }
+  5%            { transform: rotate(-10deg); }
+  11%           { transform: rotate(14deg); }
+}
+@keyframes robotTilt {
+  0%, 50%, 66%, 100% { transform: none; }
+  55%, 61%           { transform: rotate(-4deg); }
+}
+@keyframes robotFloat {
+  0%, 50%, 66%, 100% { transform: none; }
+  57%                { transform: translateY(-6px) rotate(6deg); }
+}
+@keyframes robotBlink {
+  0%, 62%, 66%, 100% { transform: none; }
+  64%                { transform: scaleY(0.1); }
 }
 
 /* ─── Reduced motion: everything shows at once, nothing moves ──────────── */
