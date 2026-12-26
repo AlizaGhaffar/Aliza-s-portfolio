@@ -1,0 +1,7 @@
+# Never change line endings in binary files (PDFs, images).
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
